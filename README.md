@@ -1,67 +1,86 @@
+<div align="center">
+
 # NAVI Protocol Skills for AI Agents
 
-A collection of AI agent skills for building DeFi applications on Sui blockchain with the NAVI Protocol SDK. Works with Claude Code, OpenAI Codex, Cursor, Windsurf, and any agent that supports the [Agent Skills spec](https://github.com/vercel-labs/skills).
+**Give your AI coding agent superpowers for Sui DeFi development.**
 
-## What are Skills?
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-brightgreen)](https://github.com/vercel-labs/skills)
 
-Skills are markdown files that give AI agents specialized knowledge and workflows for specific tasks. When you add these to your project, your agent can recognize when you're working on a NAVI Protocol / Sui DeFi task and apply the right APIs, patterns, and best practices.
+[Quick Start](#quick-start) · [Available Skills](#available-skills) · [Usage Examples](#usage-examples)
+
+</div>
+
+---
+
+## Overview
+
+This repository provides a collection of **AI agent skills** for building DeFi applications on Sui blockchain with the [NAVI Protocol](https://naviprotocol.io) SDK.
+
+Skills are structured markdown files that teach AI agents how to use specific APIs — including type definitions, code examples, and best practices. Once installed, your agent automatically recognizes Sui DeFi tasks and applies the correct NAVI SDK patterns.
+
+**Compatible with:** Claude Code · Cursor · OpenAI Codex · Windsurf · any agent supporting the [Agent Skills spec](https://github.com/vercel-labs/skills)
 
 ## Available Skills
 
-| Skill | Description |
-|-------|-------------|
-| [navi-sdk](skills/navi-sdk) | NAVI Protocol TypeScript SDK index — routes to the appropriate sub-skill based on your task |
-| [swap](skills/navi-sdk/swap) | DEX aggregation for optimal token swaps on Sui (`@naviprotocol/astros-aggregator-sdk`) |
-| [lending](skills/navi-sdk/lending) | Lending, borrowing, flash loans, liquidation, rewards & E-Mode (`@naviprotocol/lending`) |
-| [dca](skills/navi-sdk/dca) | Dollar Cost Averaging orders on Sui (`@naviprotocol/astros-dca-sdk`) |
-| [bridge](skills/navi-sdk/bridge) | Cross-chain bridging via Mayan (`@naviprotocol/astros-bridge-sdk`) |
+### [navi-sdk](skills/navi-sdk)
 
-## How Skills Work Together
+NAVI Protocol TypeScript SDK — covers token swapping, lending/borrowing, DCA, and cross-chain bridging on Sui.
 
-The `navi-sdk` skill is the **index** — every other DeFi skill is a sub-skill under it. When the agent reads `navi-sdk`, it identifies your task and routes to the appropriate sub-skill for full API reference and code examples.
+This is an **index skill** that routes to the appropriate sub-skill based on your task:
+
+| Sub-skill | Package | What it does |
+|-----------|---------|-------------|
+| [swap](skills/navi-sdk/swap) | `@naviprotocol/astros-aggregator-sdk` | DEX aggregation across 13 DEXes for optimal token swaps |
+| [lending](skills/navi-sdk/lending) | `@naviprotocol/lending` | Deposit, borrow, repay, flash loans, liquidation, rewards & E-Mode |
+| [dca](skills/navi-sdk/dca) | `@naviprotocol/astros-dca-sdk` | Dollar Cost Averaging order creation and management |
+| [bridge](skills/navi-sdk/bridge) | `@naviprotocol/astros-bridge-sdk` | Cross-chain bridging (Ethereum, Solana, Polygon, etc.) via Mayan |
+
+### Architecture
+
+`navi-sdk` is the **entry point**. The agent reads it first, identifies the task category, then loads the appropriate sub-skill for full API reference and code examples.
 
 ```
-                    ┌─────────────────────────┐
-                    │        navi-sdk          │
-                    │  (index — read first)    │
-                    └────────────┬────────────┘
-                                 │
-          ┌──────────┬───────────┼───────────┬──────────┐
-          ▼          ▼           ▼           ▼          ▼
-     ┌─────────┐ ┌────────┐ ┌────────┐ ┌────────┐
-     │  swap   │ │lending │ │  dca   │ │ bridge │
-     │         │ │        │ │        │ │        │
-     ├─────────┤ ├────────┤ ├────────┤ ├────────┤
-     │Quotes   │ │Deposit │ │Create  │ │Quotes  │
-     │Swap PTB │ │Borrow  │ │Cancel  │ │Swap    │
-     │DEX route│ │Repay   │ │Query   │ │Status  │
-     │Fee      │ │Flash   │ │Config  │ │Chains  │
-     │Config   │ │Liquidat│ │        │ │Tokens  │
-     │         │ │Rewards │ │        │ │        │
-     │         │ │E-Mode  │ │        │ │        │
-     └─────────┘ └────────┘ └────────┘ └────────┘
+                         navi-sdk
+                      (index skill)
+                           │
+            ┌──────────┬───┴───┬──────────┐
+            ▼          ▼       ▼          ▼
+          swap      lending   dca      bridge
+            │          │       │          │
+        ┌───┘      ┌───┘   ┌──┘      ┌───┘
+        │ Quotes   │ Deposit│ Create  │ Quotes
+        │ Swap PTB │ Borrow │ Cancel  │ Swap
+        │ DEX route│ Repay  │ Query   │ Status
+        │ Fee      │ Flash  │ Config  │ Chains
+        │ Config   │ Liquid.│         │ Tokens
+        │          │ Rewards│
+        │          │ E-Mode │
 ```
 
-## Installation
+## Quick Start
 
-### Option 1: CLI Install (Recommended)
-
-Use [npx skills](https://github.com/vercel-labs/skills) to install skills directly:
+### Option 1: CLI (Recommended)
 
 ```bash
-# Install all skills
 npx skills add naviprotocol/skills
+```
 
-# Install specific skills
+Install a specific sub-skill only:
+
+```bash
 npx skills add naviprotocol/skills --skill navi-sdk
+```
 
-# List available skills
+List all available skills:
+
+```bash
 npx skills add naviprotocol/skills --list
 ```
 
-This automatically installs to your `.agents/skills/` directory and symlinks into agent-specific directories.
+Skills are installed to `.agents/skills/` and automatically symlinked into agent-specific directories.
 
-### Option 2: Clone and Copy
+### Option 2: Clone
 
 ```bash
 git clone https://github.com/naviprotocol/skills.git
@@ -74,34 +93,22 @@ cp -r skills/skills/* .agents/skills/
 git submodule add https://github.com/naviprotocol/skills.git .agents/navi-skills
 ```
 
-## Usage
+## Usage Examples
 
-Once installed, just ask your agent to help with Sui DeFi tasks:
+Once installed, just describe what you want in natural language:
 
-```
-"Swap 100 SUI to USDC on Sui using NAVI"
-→ Uses navi-sdk → swap skill
-
-"Set up a weekly DCA order to buy BTC with USDC"
-→ Uses navi-sdk → dca skill
-
-"Deposit 1000 USDC as collateral and borrow SUI"
-→ Uses navi-sdk → lending skill
-```
-
-## Skill Categories
-
-### DeFi SDK (`navi-sdk`)
-
-- `swap` — DEX aggregation across 13 DEXes (Cetus, Turbos, DeepBook, Bluefin, etc.)
-- `lending` — Deposit, borrow, repay, flash loans, liquidation, rewards, E-Mode
-- `dca` — Dollar Cost Averaging order creation and management
-- `bridge` — Cross-chain bridging via Mayan protocol
+| You say | Skill used |
+|---------|-----------|
+| "Swap 100 SUI to USDC with best price" | navi-sdk → **swap** |
+| "Deposit 1000 USDC as collateral and borrow SUI" | navi-sdk → **lending** |
+| "Execute a flash loan for arbitrage" | navi-sdk → **lending** |
+| "Set up a weekly DCA order to buy BTC with USDC" | navi-sdk → **dca** |
+| "Bridge 50 USDC from Ethereum to Sui" | navi-sdk → **bridge** |
 
 ## Contributing
 
-Found a way to improve a skill or have a new one to add? PRs and issues welcome!
+Found a way to improve a skill or have a new one to add? PRs and issues are welcome.
 
 ## License
 
-MIT — Use these however you want.
+[MIT](LICENSE)
