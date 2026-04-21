@@ -28,7 +28,7 @@ defi lending
 defi vault
 defi lp
 defi lst
-defi price
+defi token
 defi balance
 defi swap
 defi rewards
@@ -162,14 +162,22 @@ Subcommands:
 - `stake`
 - `unstake`
 
-### `price`
+### `token`
 
-Inspect token prices from local cache.
+Inspect token prices from local cache and search token metadata.
 
 ```bash
-defi price list
-defi price list --search SUI
+defi token list
+defi token list --search SUI
+defi token search SUI
+defi token search SUI --verify
+defi token search 0x2::sui::SUI
 ```
+
+Notes:
+
+- `token list` rows include `coinType` and `decimal`.
+- `token search --verify` only returns `isVerify=true` tokens.
 
 ### `balance`
 
@@ -199,6 +207,11 @@ Subcommands:
 - Root `swap`: quote creation (and optional immediate execution with `--confirm`)
 - `quote [quoteId]`: List quotes or show one quote detail
 - `exec <quoteId>`: Execute a stored quote
+
+Symbol resolution behavior:
+
+- If `--from`/`--to` is a symbol, CLI resolves via local `token list` cache first.
+- If symbol is not found locally, CLI falls back to verified token search and picks exact symbol matches only.
 
 ### `rewards`
 

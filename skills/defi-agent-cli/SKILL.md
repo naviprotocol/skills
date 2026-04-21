@@ -48,10 +48,11 @@ npm install -g defi-agent-cli@latest
 3. Lending workflow: use `lending markets|pools|positions` then `deposit|withdraw|borrow|repay`.
 4. Vault/LST workflow: use `list|positions` then `stake|unstake`.
 5. LP workflow: use `lp sync`, then `lp list` and `lp position`.
-6. Portfolio snapshot: combine `price list`, `balance`, and position commands.
-7. Swaps: create quote with root `swap`, inspect via `swap quote`, execute via `swap exec`.
-8. Rewards: inspect with `rewards list`, claim with `rewards claim`.
-9. Advanced intents: use `tx prepare` and `tx retry-session` for low-level operation retries.
+6. Token discovery: use `token list` for cached prices and `token search --verify <symbolOrCoinType>` for verified token lookup.
+7. Portfolio snapshot: combine `token list`, `balance`, and position commands.
+8. Swaps: create quote with root `swap`, inspect via `swap quote`, execute via `swap exec`; symbol input auto-resolves from `token list`, and falls back to verified token search when needed.
+9. Rewards: inspect with `rewards list`, claim with `rewards claim`.
+10. Advanced intents: use `tx prepare` and `tx retry-session` for low-level operation retries.
 
 ## Command Form
 

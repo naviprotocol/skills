@@ -72,6 +72,15 @@ defi lp list --overview --json
 defi lp position --wallet main --json
 ```
 
+## Token
+
+```bash
+defi token list --json
+defi token list --search SUI --json
+defi token search USDC --verify --json
+defi token search 0x2::sui::SUI --json
+```
+
 ## Swap
 
 Create quote:
@@ -79,6 +88,11 @@ Create quote:
 ```bash
 defi swap --from SUI --to USDC --amount 1 --json
 ```
+
+Note:
+
+- Symbol input resolves from local token cache first.
+- If local cache misses, swap falls back to verified token search and uses exact symbol matches.
 
 Inspect quote:
 
