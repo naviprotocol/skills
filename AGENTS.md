@@ -6,12 +6,16 @@ This repository contains AI agent skills for the NAVI Protocol ecosystem on Sui 
 
 ```
 skills/
-└── navi-sdk/              # NAVI DeFi SDK (swap, lending, bridge, DCA)
-    ├── SKILL.md           # Index skill — routes to sub-skills
-    ├── swap/              # DEX aggregation & token swaps
-    ├── lending/           # Lending, borrowing, flash loans, liquidation
-    ├── dca/               # Dollar Cost Averaging orders
-    └── bridge/            # Cross-chain bridging
+├── navi-sdk/              # NAVI DeFi SDK (swap, lending, bridge, DCA)
+│   ├── SKILL.md           # Index skill — routes to sub-skills
+│   ├── swap/              # DEX aggregation & token swaps
+│   ├── lending/           # Lending, borrowing, flash loans, liquidation
+│   ├── dca/               # Dollar Cost Averaging orders
+│   └── bridge/            # Cross-chain bridging
+└── defi-agent-cli/        # DeFi CLI operations via `defi` command
+    ├── SKILL.md           # CLI workflow and execution rules
+    ├── agents/            # Skill UI metadata
+    └── references/        # Command reference and workflow examples
 ```
 
 ## Conventions

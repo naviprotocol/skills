@@ -36,27 +36,36 @@ This is an **index skill** that routes to the appropriate sub-skill based on you
 | [dca](skills/navi-sdk/dca) | `@naviprotocol/astros-dca-sdk` | Dollar Cost Averaging order creation and management |
 | [bridge](skills/navi-sdk/bridge) | `@naviprotocol/astros-bridge-sdk` | Cross-chain bridging (Ethereum, Solana, Polygon, etc.) via Mayan |
 
+### [defi-agent-cli](skills/defi-agent-cli)
+
+DeFi CLI skill for wallet configuration, market discovery, positions, swaps, and rewards operations with the `defi` command.
+
 ### Architecture
 
-`navi-sdk` is the **entry point**. The agent reads it first, identifies the task category, then loads the appropriate sub-skill for full API reference and code examples.
+This repository has **two complementary skill paths**:
+
+1. `navi-sdk` for SDK-based development tasks (code, PTB composition, package APIs).
+2. `defi-agent-cli` for operational CLI tasks with the `defi` command (inspection, quoting, execution).
 
 ```
-                         navi-sdk
-                      (index skill)
-                           │
-            ┌──────────┬───┴───┬──────────┐
-            ▼          ▼       ▼          ▼
-          swap      lending   dca      bridge
-            │          │       │          │
-        ┌───┘      ┌───┘   ┌──┘      ┌───┘
-        │ Quotes   │ Deposit│ Create  │ Quotes
-        │ Swap PTB │ Borrow │ Cancel  │ Swap
-        │ DEX route│ Repay  │ Query   │ Status
-        │ Fee      │ Flash  │ Config  │ Chains
-        │ Config   │ Liquid.│         │ Tokens
-        │          │ Rewards│
-        │          │ E-Mode │
+User Intent
+├─ SDK/API development
+│  └─ navi-sdk (index skill)
+│     ├─ swap
+│     ├─ lending
+│     ├─ dca
+│     └─ bridge
+└─ CLI operations
+   └─ defi-agent-cli (command workflow)
+      ├─ config / wallets
+      ├─ lending / vault / lp
+      ├─ swap / quote / exec
+      └─ rewards
 ```
+
+`navi-sdk` routes by DeFi capability (`swap`, `lending`, `dca`, `bridge`) and then loads detailed API docs/examples from each sub-skill.
+
+`defi-agent-cli` executes intent through deterministic command flows (`config`, `wallets`, `lending`, `vault`, `lp`, `swap`, `rewards`) with read-first and optional confirm-for-submit patterns.
 
 ## Quick Start
 
@@ -104,6 +113,7 @@ Once installed, just describe what you want in natural language:
 | "Execute a flash loan for arbitrage" | navi-sdk → **lending** |
 | "Set up a weekly DCA order to buy BTC with USDC" | navi-sdk → **dca** |
 | "Bridge 50 USDC from Ethereum to Sui" | navi-sdk → **bridge** |
+| "List balances and execute swaps with the defi CLI" | **defi-agent-cli** |
 
 ## Contributing
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "DeFi Agent CLI"
+  short_description: "Use defi cli for wallets, positions, swaps, and rewards"
+  default_prompt: "Use this skill to operate the defi CLI for config, wallets, lending, vault, lp, lst, balance, swap, and rewards tasks."
