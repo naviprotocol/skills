@@ -1,7 +1,7 @@
 # Weekly BTC Accumulation with Price Limits
 
 ```typescript
-const tx = await createDcaOrder(client, address, {
+const tx = await createDcaOrder({ core: client.core }, address, {
   fromCoinType: USDC_TYPE,
   toCoinType: WBTC_TYPE,
   depositedAmount: '100000000',          // 100 USDC (6 decimals)

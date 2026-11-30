@@ -5,7 +5,7 @@ import { getSimulatedHealthFactor, PoolOperator } from '@naviprotocol/lending'
 
 const simulated = await getSimulatedHealthFactor(
   userAddress,
-  'USDC',
+  USDC_TYPE,
   [
     { type: PoolOperator.Supply, amount: 1000000 },
     { type: PoolOperator.Borrow, amount: 500000 }

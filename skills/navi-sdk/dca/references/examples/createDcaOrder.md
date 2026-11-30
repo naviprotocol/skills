@@ -1,9 +1,9 @@
 # createDcaOrder
 
 ```typescript
-import { createDcaOrder, TimeUnit } from '@naviprotocol/astros-dca-sdk'
+import { createDcaOrder, dryRunDcaTransaction, TimeUnit } from '@naviprotocol/astros-dca-sdk'
 
-const tx = await createDcaOrder(client, userAddress, {
+const tx = await createDcaOrder({ core: client.core }, userAddress, {
   fromCoinType: '0x2::sui::SUI',
   toCoinType: NAVX_TYPE,
   depositedAmount: '1500000000',        // 1.5 SUI in atomic units
@@ -16,5 +16,8 @@ const tx = await createDcaOrder(client, userAddress, {
   }
 })
 
+tx.setSender(userAddress)
+const simulation = await dryRunDcaTransaction(tx, { client })
+if (simulation.effects?.status?.status !== 'success') throw new Error('DCA simulation failed')
 const result = await client.signAndExecuteTransaction({ transaction: tx, signer: keypair })
 ```

@@ -3,13 +3,14 @@
 Create an E-Mode account cap and deposit in one transaction.
 
 ```typescript
-import { createEModeCapPTB, depositCoinPTB, getPools } from '@naviprotocol/lending'
+import { createEModeCapPTB, depositCoinPTB, getPool } from '@naviprotocol/lending'
 import { Transaction } from '@mysten/sui/transactions'
 
 // 1. Find a pool with E-Mode support
-const pools = await getPools()
-const poolWithEmode = pools.find(pool => pool.emodes && pool.emodes.length > 0)
-const emodeId = poolWithEmode!.emodes[0].emodeId
+const pool = await getPool('0x2::sui::SUI')
+const mode = pool.emodes.find(m => m.isActive && m.assets.some(a => a.assetId === pool.id && a.isCollateral))
+if (!mode) throw new Error('No active SUI collateral E-Mode in this market')
+const emodeId = mode.emodeId
 
 // 2. Create E-Mode cap and deposit
 const tx = new Transaction()

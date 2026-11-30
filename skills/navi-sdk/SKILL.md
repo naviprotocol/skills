@@ -1,68 +1,30 @@
 ---
 name: navi-sdk
-description: "NAVI Protocol TypeScript SDK guide for Sui blockchain DeFi development. Use this skill whenever a developer asks about NAVI Protocol, Sui DeFi, token swapping, cross-chain bridging, lending/borrowing, flash loans, or DCA orders on Sui. Trigger on mentions of: @naviprotocol packages, Sui swap, Sui lending, Sui bridge, NAVI SDK, astros-aggregator, astros-bridge, astros-dca, or any DeFi coding task targeting the Sui ecosystem with NAVI."
+description: Use the NAVI TypeScript SDKs to integrate swaps, lending, DCA, bridging, Multiply, vaults, or a modular Sui wallet into an application.
 ---
 
 # NAVI Protocol TypeScript SDK
 
-NAVI Protocol SDK is a comprehensive DeFi SDK collection for the Sui blockchain, organized as a pnpm monorepo. It covers token swapping, cross-chain bridging, lending/borrowing, flash loans, and DCA.
+Select the package by the operation the application needs. Versions below are from the package manifests at [monorepo commit 67ea13d](https://github.com/naviprotocol/naviprotocol-monorepo/tree/67ea13d1486a698305fd7b4d294cb026c38e43c8/packages).
 
-## Quick Navigation
+| Task | Package | Source version |
+| --- | --- | --- |
+| [Quote or compose a same-chain token swap](swap/SKILL.md) | `@naviprotocol/astros-aggregator-sdk` | 2.0.10 |
+| [Discover lending markets and pools, manage debt, rewards or E-Mode](lending/SKILL.md) | `@naviprotocol/lending` | 2.2.1 |
+| [Create, query or cancel recurring swap orders](dca/SKILL.md) | `@naviprotocol/astros-dca-sdk` | 2.0.2 |
+| [Quote, submit or track a cross-chain transfer](bridge/SKILL.md) | `@naviprotocol/astros-bridge-sdk` | 2.2.0 |
+| [Quote and build a leveraged position using a registry-bound AccountCap](multiply/SKILL.md) | `@naviprotocol/multiply` | 0.3.1 |
+| [Discover vaults, deposit, withdraw or track asynchronous settlement](vault/SKILL.md) | `@naviprotocol/vault` | 0.1.0 |
+| [Integrate a signer, balances and DeFi modules in a TypeScript wallet](wallet-client/SKILL.md) | `@naviprotocol/wallet-client` | 2.0.13 |
 
-This is the **index skill**. Based on the developer's task, read the appropriate sub-skill for detailed guidance:
+## Sui client and transactions
 
-| Task | Skill | Path |
-|------|-------|------|
-| Token swapping (DEX aggregation) | swap | `swap/SKILL.md` |
-| DCA (Dollar Cost Averaging) orders | dca | `dca/SKILL.md` |
-| Lending, borrowing, repaying | lending | `lending/SKILL.md` |
-| Flash loans | lending | `lending/SKILL.md` |
-| Liquidation | lending | `lending/SKILL.md` |
-| Rewards & incentives | lending | `lending/SKILL.md` |
-| E-Mode (Efficiency Mode) | lending | `lending/SKILL.md` |
-| Cross-chain bridging | bridge | `bridge/SKILL.md` |
-
-After identifying the task category, **read the corresponding sub-skill** for full API reference, code examples, and best practices.
-
-## Packages Overview
-
-```
-@naviprotocol/astros-aggregator-sdk  — DEX aggregation & swaps
-@naviprotocol/astros-dca-sdk         — Dollar Cost Averaging orders
-@naviprotocol/astros-bridge-sdk      — Cross-chain bridging
-@naviprotocol/lending                — Lending, borrowing, flash loans
-```
-
-## Common Patterns Across All Packages
-
-### Programmable Transaction Blocks (PTB)
-
-All write operations use PTB-suffixed functions that build transaction steps without executing them. This lets you compose multiple operations into a single atomic transaction:
+The packages target Sui v2. For an integration that uses all seven, the common Sui peer range is `>=2.20.2 <3`. Use the existing application's configured gRPC endpoint for chain reads and simulation.
 
 ```typescript
-import { Transaction } from '@mysten/sui/transactions'
+import { SuiGrpcClient } from '@mysten/sui/grpc'
 
-const tx = new Transaction()
-// Add operations to tx via *PTB() functions
-// Then sign and execute
+const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' })
 ```
 
-### SuiClient Setup
-
-```typescript
-import { SuiClient, getFullnodeUrl } from '@mysten/sui/client'
-
-const client = new SuiClient({ url: getFullnodeUrl('mainnet') })
-```
-
-### Keypair Signing
-
-```typescript
-import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519'
-
-const keypair = Ed25519Keypair.deriveKeypair(mnemonic)
-const result = await client.signAndExecuteTransaction({
-  transaction: tx,
-  signer: keypair,
-})
-```
+Lending, swap, Multiply and vault builders append commands to a caller-owned transaction. DCA create/cancel return a new unsigned transaction. Bridge `swap` signs through the source wallet adapter and submits. Wallet Client distinguishes simulation and submission with its `dryRun` option. Check the selected package's amount units before building a transaction.

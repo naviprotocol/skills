@@ -4,6 +4,7 @@
 import { swap } from '@naviprotocol/astros-bridge-sdk'
 
 const selectedRoute = routes[0]
+if (!selectedRoute) throw new Error('No bridge route')
 
 const transaction = await swap(
   selectedRoute,
@@ -12,10 +13,7 @@ const transaction = await swap(
   {
     sui: {
       provider: suiClient,
-      signTransaction: async ({ transaction }) => {
-        // Sign using your wallet adapter
-        return { bytes: '...', signature: '...' }
-      }
+      signTransaction: suiSigner  // connected wallet callback returning signed bytes and signature
     }
     // evm: { signer, overrides: null, permit: null, waitForTransaction }
     // solana: { signTransaction, connection }

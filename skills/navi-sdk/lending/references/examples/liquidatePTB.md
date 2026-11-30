@@ -5,19 +5,25 @@ import { liquidatePTB, getPool, updateOraclePriceBeforeUserOperationPTB } from '
 import { Transaction } from '@mysten/sui/transactions'
 
 const tx = new Transaction()
-const payPool = await getPool('USDC')
-const collateralPool = await getPool('SUI')
+const payPool = await getPool(USDC_TYPE)
+const collateralPool = await getPool('0x2::sui::SUI')
 
 // Update oracle prices before liquidation (required)
-await updateOraclePriceBeforeUserOperationPTB(tx, liquidatorAddress, [payPool, collateralPool])
+await updateOraclePriceBeforeUserOperationPTB(tx, borrowerAddress, [payPool, collateralPool], { throws: true })
 
 const [collateral, remainDebt] = await liquidatePTB(
   tx,
-  'USDC',              // payAsset — debt to repay
+  USDC_TYPE,              // payAsset — debt to repay
   payCoinObject,       // coin object with repayment amount
-  'SUI',               // collateralAsset — to receive
+  '0x2::sui::SUI',               // collateralAsset — to receive
   borrowerAddress      // address to liquidate
 )
 
-tx.transferObjects([collateral], liquidatorAddress)
+const payout = tx.moveCall({
+  target: '0x2::coin::from_balance', typeArguments: [collateralPool.suiCoinType], arguments: [collateral]
+})
+const change = tx.moveCall({
+  target: '0x2::coin::from_balance', typeArguments: [payPool.suiCoinType], arguments: [remainDebt]
+})
+tx.transferObjects([payout, change], liquidatorAddress)
 ```

@@ -13,11 +13,11 @@ const coinIn = await getCoinPTB(userAddress, fromCoinType, amountIn, tx, client)
 const coinOut = await swapPTB(
   userAddress,
   tx,
-  '0x2::sui::SUI',
-  '0xdba34...::usdc::USDC',
+  fromCoinType,
+  targetCoinType,
   coinIn,
-  1000000000n,        // 1 SUI
-  0,                   // deprecated — use swapOptions.slippage instead
+  amountIn,
+  undefined,          // slippage below sets the minimum
   'api-key',
   { slippage: 0.01 }  // 1% slippage
 )

@@ -5,9 +5,9 @@ Restrict swap routing to specific DEXes for targeted liquidity sources.
 ```typescript
 import { getQuote, buildSwapPTBFromQuote, getCoinPTB, Dex } from '@naviprotocol/astros-aggregator-sdk'
 import { Transaction } from '@mysten/sui/transactions'
-import { SuiClient, getFullnodeUrl } from '@mysten/sui/client'
+import { SuiGrpcClient } from '@mysten/sui/grpc'
 
-const client = new SuiClient({ url: getFullnodeUrl('mainnet') })
+const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' })
 const tx = new Transaction()
 
 // Get quote restricted to specific DEXes
@@ -29,8 +29,8 @@ console.log(`Routes: ${quote.routes.length}`)
 console.log(`Output: ${quote.amount_out}`)
 console.log(`Accurate: ${quote.is_accurate}`)
 
-if (!quote.is_accurate) {
-  console.warn('Quote dry run failed — trade may revert')
+if (quote.is_accurate === false) {
+  throw new Error('Quoted route failed simulation')
 }
 
 // Build and execute

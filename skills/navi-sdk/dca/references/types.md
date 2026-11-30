@@ -47,9 +47,12 @@ interface PriceRange {
 ## DcaOrderSummary
 
 ```typescript
+type DcaOrderSummaryDuration = { value: number; unit: 'minute' | 'hour' | 'day' | 'week' | 'month' }
+
+// Selected fields. Import DcaOrderSummary from the SDK for the full API response.
 interface DcaOrderSummary {
   id: string
-  status: 'active' | 'completed' | 'canceled'
+  status: string
   orderNum: number
   user?: string
   receiptId: string | null
@@ -59,7 +62,8 @@ interface DcaOrderSummary {
   toCoinSymbol: string
   depositedAmount: string
   originalAmountPerCycle: string
-  gap: Duration
+  gap: DcaOrderSummaryDuration
+  cliff: DcaOrderSummaryDuration
   progress: {
     succeededInput: string
     depositedInput: string

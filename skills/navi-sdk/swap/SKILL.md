@@ -19,12 +19,12 @@ For code examples, see `references/examples/` in this skill directory.
 ## Installation
 
 ```bash
-npm install @naviprotocol/astros-aggregator-sdk @mysten/sui@^1
+npm install @naviprotocol/astros-aggregator-sdk @mysten/sui@^2
 ```
 
 ## Core Concepts
 
-The aggregator routes swaps through 13 DEXes (Cetus, Turbos, Kriya V2/V3, Aftermath, DeepBook, Bluefin, vSUI, haSUI, Magma, Momentum, FlowX, Magma ALMM) to find the best rates. It supports multi-hop routing and automatically splits trades across liquidity pools.
+The aggregator routes swaps through DEXes and liquid-staking providers to find the best rates. It supports multi-hop routing and split trades. Use the same SDK version to quote and build. Version 2.0.10 sends routing capability version 20, including the Aftermath v5 integration. An unknown provider hop causes the builder to throw.
 
 ## API Reference
 
@@ -53,9 +53,13 @@ Build a swap PTB from an existing quote. Useful when you want to inspect the quo
 
 > Example: `references/examples/buildSwapPTBFromQuote.md`
 
+### `dryRunSwapTransaction(tx, { client })`
+
+Set the sender before simulation. Check `result.effects?.status?.status` for success. A quote-level `is_accurate` flag describes the quoted route and can be absent.
+
 ### `executeTransaction(tx, signer, options?)`
 
-Sign and execute with MEV protection via Shio auction system.
+Build, sign, attempt the Shio auction, and submit the signed transaction through the client. Auction errors are logged and submission continues.
 
 > Example: `references/examples/executeTransaction.md`
 
@@ -74,6 +78,8 @@ Check whether a transaction contains NAVI aggregator integration.
 > Example: `references/examples/checkIfNAVIIntegrated.md`
 
 ## Configuration
+
+Use `swapOptions.baseUrl` for the quote endpoint. Use `configureNaviAggregatorSdk({ services: { naviOpenApi } })` for internal NAVI Open API calls.
 
 ### `AggregatorConfig`
 
@@ -96,19 +102,14 @@ interface SwapOptions {
   slippage?: number       // 0-1, e.g., 0.01 = 1%
   feeOption?: FeeOption   // { fee: number, receiverAddress: string }
   serviceFee?: FeeOption  // service fee configuration
+  services?: { naviOpenApi?: { baseUrl?: string; headers?: Record<string, string> } }
   ifPrint?: boolean       // debug output
 }
 ```
 
-## Supported DEXes (Dex Enum)
+## Provider filters
 
-```typescript
-enum Dex {
-  CETUS, TURBOS, KRIYA_V2, KRIYA_V3, AFTERMATH,
-  DEEPBOOK, BLUEFIN, VSUI, HASUI, MAGMA,
-  MOMENTUM, FLOWX, MAGMA_ALMM
-}
-```
+Import the string-valued `Dex` enum from the SDK. For example, pass `dexList: [Dex.CETUS_DLMM, Dex.FLOWX_AMM]` to restrict the quote to those providers. The full enum is in `references/types.md`.
 
 ## Common Swap Patterns
 
@@ -130,7 +131,7 @@ enum Dex {
 
 > **These rules MUST be followed. Violating them will cause swap failures.**
 
-1. **Must set `slippage` or `minAmountOut`** — Every swap MUST have slippage protection. Either pass `slippage` (0-1, e.g., `0.01` = 1%) in `swapOptions`, or provide a non-zero `minAmountOut`. If neither is set, the swap has no price protection and users may suffer significant losses from price impact or MEV attacks.
+1. **Must set `slippage` or `minAmountOut`** — Every swap MUST have slippage protection. Either pass `slippage` (0-1, e.g., `0.01` = 1%) in `swapOptions`, or provide a non-zero `minAmountOut`. The builder throws when both are omitted. Slippage is applied during PTB construction. Pass large quote amounts as decimal integer strings to preserve precision.
 
 ---
 
@@ -140,4 +141,4 @@ enum Dex {
 2. **Watch for `high_price_impact`** — warn users before executing large trades
 3. **Handle gas properly** — `getCoinPTB` automatically manages SUI gas coin separation
 4. **Validate amounts** are in the correct unit (atomic units vs human-readable)
-5. **Handle gas estimation** — use `dryRunTransactionBlock` before executing
+5. **Handle gas estimation** — use `dryRunSwapTransaction` before executing

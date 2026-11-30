@@ -19,6 +19,6 @@ const poolFeeds = filterPriceFeeds(allFeeds, { pools: targetPools })
 
 // Use filtered feeds for oracle update
 const tx = new Transaction()
-updateOraclePricesPTB(tx, userFeeds)
+await updateOraclePricesPTB(tx, userFeeds, { updatePythPriceFeeds: true })
 // ... add your operations
 ```

@@ -25,16 +25,19 @@ Skills are structured markdown files that teach AI agents how to use specific AP
 
 ### [navi-sdk](skills/navi-sdk)
 
-NAVI Protocol TypeScript SDK — covers token swapping, lending/borrowing, DCA, and cross-chain bridging on Sui.
+NAVI Protocol TypeScript SDK — covers token swapping, lending/borrowing, DCA, cross-chain bridging, leveraged positions, vaults, and wallet integration on Sui.
 
 This is an **index skill** that routes to the appropriate sub-skill based on your task:
 
 | Sub-skill | Package | What it does |
 |-----------|---------|-------------|
-| [swap](skills/navi-sdk/swap) | `@naviprotocol/astros-aggregator-sdk` | DEX aggregation across 13 DEXes for optimal token swaps |
+| [swap](skills/navi-sdk/swap) | `@naviprotocol/astros-aggregator-sdk` | Same-chain swap quotes and transaction builders |
 | [lending](skills/navi-sdk/lending) | `@naviprotocol/lending` | Deposit, borrow, repay, flash loans, liquidation, rewards & E-Mode |
 | [dca](skills/navi-sdk/dca) | `@naviprotocol/astros-dca-sdk` | Dollar Cost Averaging order creation and management |
 | [bridge](skills/navi-sdk/bridge) | `@naviprotocol/astros-bridge-sdk` | Cross-chain bridging (Ethereum, Solana, Polygon, etc.) via Mayan |
+| [multiply](skills/navi-sdk/multiply) | `@naviprotocol/multiply` | Quote and build a leveraged position using a registry-bound AccountCap |
+| [vault](skills/navi-sdk/vault) | `@naviprotocol/vault` | Discover vaults, deposit, withdraw or track asynchronous settlement |
+| [wallet-client](skills/navi-sdk/wallet-client) | `@naviprotocol/wallet-client` | Integrate a signer, balances and DeFi modules in a TypeScript wallet |
 
 ### [defi-agent-cli](skills/defi-agent-cli)
 
@@ -54,7 +57,10 @@ User Intent
 │     ├─ swap
 │     ├─ lending
 │     ├─ dca
-│     └─ bridge
+│     ├─ bridge
+│     ├─ multiply
+│     ├─ vault
+│     └─ wallet-client
 └─ CLI operations
    └─ defi-agent-cli (command workflow)
       ├─ config / wallets
@@ -63,7 +69,7 @@ User Intent
       └─ rewards
 ```
 
-`navi-sdk` routes by DeFi capability (`swap`, `lending`, `dca`, `bridge`) and then loads detailed API docs/examples from each sub-skill.
+`navi-sdk` routes by DeFi capability using the SDK index and then loads detailed API docs/examples from each sub-skill.
 
 `defi-agent-cli` executes intent through deterministic command flows (`config`, `wallets`, `lending`, `vault`, `lp`, `swap`, `rewards`) with read-first and optional confirm-for-submit patterns.
 

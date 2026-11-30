@@ -6,14 +6,15 @@ import { getQuote, getSupportTokens, searchSupportTokens } from '@naviprotocol/a
 // Get tokens
 const suiTokens = await searchSupportTokens(1999, 'SUI')
 const ethTokens = await searchSupportTokens(1, 'USDC')
-const suiNative = suiTokens[0]
-const ethUSDC = ethTokens[0]
+const suiNative = suiTokens.find(t => t.address === suiTokenAddress)
+const ethUSDC = ethTokens.find(t => t.address === ethUsdcAddress)
+if (!suiNative || !ethUSDC) throw new Error('Selected bridge tokens unavailable')
 
 // Get quote
 const { routes } = await getQuote(
   suiNative,      // from token (full Token object)
   ethUSDC,        // to token (full Token object)
-  '1000000000',   // 1 SUI
+  '1',   // 1 SUI
   {
     slippageBps: 50,    // 0.5% slippage (in basis points)
     referrerBps: 100    // 1% referrer fee (optional)
