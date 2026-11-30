@@ -3,9 +3,9 @@
 ```typescript
 import { getQuote, swapPTB, getCoinPTB } from '@naviprotocol/astros-aggregator-sdk'
 import { Transaction } from '@mysten/sui/transactions'
-import { SuiClient, getFullnodeUrl } from '@mysten/sui/client'
+import { SuiGrpcClient } from '@mysten/sui/grpc'
 
-const client = new SuiClient({ url: getFullnodeUrl('mainnet') })
+const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' })
 const tx = new Transaction()
 
 const coinIn = await getCoinPTB(address, '0x2::sui::SUI', 1000000000n, tx, client)

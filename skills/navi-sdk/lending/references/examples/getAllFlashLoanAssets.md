@@ -5,6 +5,6 @@ import { getAllFlashLoanAssets } from '@naviprotocol/lending'
 
 const assets = await getAllFlashLoanAssets()
 assets.forEach(a => {
-  console.log(`${a.symbol}: fee ${a.fee}%, max ${a.maxAmount}`)
+  console.log(`${a.coinType}: fee rate ${a.flashloanFee}, max ${a.max}`)
 })
 ```

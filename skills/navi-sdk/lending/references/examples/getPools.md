@@ -1,10 +1,11 @@
 # getPools
 
 ```typescript
-import { getPools } from '@naviprotocol/lending'
+import { getPools, loadMarketConfigs } from '@naviprotocol/lending'
 
-const pools = await getPools()
+const markets = await loadMarketConfigs({ env: 'prod' })
+const pools = await getPools({ env: 'prod', markets })
 pools.forEach(pool => {
-  console.log(`${pool.symbol}: Supply APY ${pool.currentSupplyRate}, Borrow APY ${pool.currentBorrowRate}`)
+  console.log(`${pool.market}/${pool.token.symbol}: supply rate ${pool.currentSupplyRate}, borrow rate ${pool.currentBorrowRate}`)
 })
 ```

@@ -2,34 +2,13 @@
 
 ## Wallet Connection Types
 
-Each chain family requires a specific wallet connection interface:
+Import `WalletConnection` and the source-specific `SuiWalletConnection`, `EVMWalletConnection` or `SolanaWalletConnection` from the bridge package.
 
-```typescript
-type WalletConnection = {
-  sui?: {
-    provider: SuiClient
-    signTransaction: (data: { transaction: Transaction }) => Promise<{
-      bytes: string
-      signature: string
-    }>
-  }
-  evm?: {
-    signer: Signer               // ethers Signer
-    overrides: Overrides | null   // ethers transaction overrides
-    permit: Erc20Permit | null    // @mayanfinance/swap-sdk Erc20Permit
-    waitForTransaction: (data: { hash: string; confirmations: number }) => Promise<void>
-  }
-  solana?: {
-    signTransaction: SolanaTransactionSigner  // @mayanfinance/swap-sdk
-    connection: Connection                     // @solana/web3.js Connection
-    extraRpcs?: string[]
-    sendOptions?: SendOptions
-    jitoOptions?: JitoBundleOptions
-  }
-}
-```
-
-**Important:** The Sui wallet requires `signTransaction` (not `signAndExecuteTransaction`) — the SDK handles execution internally. The EVM wallet uses ethers `Signer` (not viem).
+| Source | Wallet adapter fields |
+| --- | --- |
+| Sui | `provider` with v2 Core methods and a supported network, plus `signTransaction({ transaction })` returning `{ bytes, signature }`. Optional `gasBudget` and `preswapRouting` (`'default'` or `'mayan'`). `buildClient` is an explicit adapter for third-party builders. Execution and waiting use the provider. |
+| EVM | `signer` and `waitForTransaction({ hash, confirmations })`, optional `overrides` and `permit`. |
+| Solana | `signTransaction` and `connection`, optional `extraRpcs`, `sendOptions` and `jitoOptions`. |
 
 ## Core Types
 

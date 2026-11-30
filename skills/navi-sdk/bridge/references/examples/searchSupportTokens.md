@@ -4,5 +4,5 @@
 import { searchSupportTokens } from '@naviprotocol/astros-bridge-sdk'
 
 const usdcTokens = await searchSupportTokens(1999, 'USDC')
-const suiUSDC = usdcTokens[0]
+const suiUSDC = usdcTokens.find(token => token.address === usdcTokenAddress)
 ```

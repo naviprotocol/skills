@@ -17,7 +17,7 @@ For code examples, see `references/examples/` in this skill directory.
 ## Installation
 
 ```bash
-npm install @naviprotocol/lending @mysten/sui@^1
+npm install @naviprotocol/lending @mysten/sui@^2
 ```
 
 ## Core Concepts
@@ -25,7 +25,7 @@ npm install @naviprotocol/lending @mysten/sui@^1
 - All write operations are **PTB functions** — they add steps to a `Transaction` without executing
 - Pool identifiers accept: coin type string (`'0x2::sui::SUI'`), asset ID number, or `Pool` object
 - Amounts are in **atomic units** — each token has its own decimals (e.g., SUI has 9 decimals so 1 SUI = 10^9, USDC has 6 decimals so 1 USDC = 10^6)
-- The SDK uses caching by default (5 min TTL); pass `{ disableCache: true }` to bypass
+- For cached reads that accept `CacheOption`, use `cacheTime` in milliseconds or `disableCache: true`.
 
 ### Caching
 
@@ -33,7 +33,7 @@ Several modules use `withCache` and `withSingleton` decorators for performance. 
 
 ```typescript
 const pools = await getPools({ disableCache: true }) // skip cache
-const pool = await getPool('SUI', { cacheTime: 60000 }) // 1 min cache
+const markets = await loadMarketConfigs({ cacheTime: 60000 }) // 1 min cache
 ```
 
 ---
@@ -42,7 +42,7 @@ const pool = await getPool('SUI', { cacheTime: 60000 }) // 1 min cache
 
 ### `getPools(options?): Promise<Pool[]>`
 
-Fetch all lending pools with caching support.
+Defaults to the main market. For all known markets, pass the registry returned by `loadMarketConfigs({ env })` as the `markets` option.
 
 > Example: `references/examples/getPools.md`
 
@@ -56,7 +56,7 @@ Get a specific pool by coin type, asset ID, or Pool object.
 
 Get protocol-level statistics (TVL, total borrow, utilization).
 
-### `getFees(options?): Promise<Fees>`
+### `getFees(options?)`
 
 Get detailed fee breakdown for the protocol.
 
@@ -133,11 +133,11 @@ For composing health factor checks within a transaction:
 
 Flash loans let you borrow and repay within the same transaction — no collateral required.
 
-### `getAllFlashLoanAssets(options?): Promise<FlashLoanAsset[]>`
+### `getAllFlashLoanAssets(options?): Promise<FloashloanAsset[]>`
 
 > Example: `references/examples/getAllFlashLoanAssets.md`
 
-### `getFlashLoanAsset(identifier, options?): Promise<FlashLoanAsset | null>`
+### `getFlashLoanAsset(identifier, options?): Promise<FloashloanAsset | null>`
 
 Accepts coin type string, asset ID number, or Pool object.
 
@@ -172,7 +172,7 @@ Liquidate an under-collateralized position. Returns `[collateralBalance, remainD
 
 ### `getUserAvailableLendingRewards(address, options?): Promise<LendingReward[]>`
 
-Get all claimable rewards for a user.
+Defaults to rewards in the main market. For cross-market rewards, pass the desired `markets` explicitly.
 
 > Example: `references/examples/getUserAvailableLendingRewards.md`
 
@@ -237,7 +237,7 @@ Get a unique string ID for an E-Mode identity (combines market key and emode ID)
 
 ### `getLendingState(address, options?): Promise<UserLendingInfo[]>`
 
-Get the user's lending positions across all assets.
+Without a `markets` filter, both position readers enumerate the environment’s loaded market list.
 
 > Example: `references/examples/getLendingState.md`
 
@@ -247,7 +247,7 @@ Get all positions including supply, borrow, and E-Mode positions. Returns struct
 
 ### `UserPositions` Class
 
-Client-side position management for simulating operations and calculating overview metrics.
+Client-side position management for simulating operations in human token units and calculating overview metrics.
 
 > Example: `references/examples/UserPositions.md`
 
@@ -265,7 +265,7 @@ Merge multiple coin objects into one, optionally split to desired balance.
 > Example: `references/examples/mergeCoinsPTB.md`
 > Example (merge SUI with gas coin): `references/examples/mergeSuiCoinsWithGas.md`
 
-Options: `balance` (split amount), `useGasCoin` (use SUI gas coin).
+For address-held funds, read `getAddressBalance(client, { owner, coinType })` and pass its `addressBalance` with `coinType` and the desired `balance` to `mergeCoinsPTB`. `getCoins` lists coin objects.
 
 ### `getTransactions(address, options?): Promise<{ data: Transaction[], cursor?: string }>`
 
@@ -313,6 +313,11 @@ Convenience function that automatically fetches relevant price feeds for the use
 
 ## Markets
 
+Use `loadMarketConfigs({ env })` for environment-scoped discovery. On API failure it returns the local registry or built-in fallback. `getMarketConfigs({ env })` reads the current in-memory list synchronously. An application that owns the registry can use `registerMarketConfigs`.
+
+Pass the same market key to scoped pool/transaction calls. The same coin type can appear in several markets. `getPool` accepts a full coin type, market-local asset ID, pool UID or resolved pool. Display symbols such as `"SUI"` are unsuitable as lookup keys.
+
+
 ### `getMarket(market, options?): Promise<Market>`
 
 Get a `Market` instance with its pools and E-Mode configurations.
@@ -328,13 +333,16 @@ Get multiple markets at once.
 **Properties:** `config`, `pools`, `emodes`, `emodePools`, `emodeBorrowablePools`, `emodeSupplyablePools`, `overview`
 **Methods:** `getEMode(emodeId)`, `getEModeRelatePools(pool, options?)`, `getEModePools(emodeId)`
 
-### `getMarketConfig(marketIdentity): MarketConfig`
+### `getMarketConfig(marketIdentity, { env }?): MarketConfig`
 
-Get market configuration (contract addresses, key, name) for a given market identity.
+Resolve a market identity to its ID, key and name. Pass that market to `getConfig` for contract addresses.
 
 ---
 
 ## Configuration
+
+Inject a v2 Core client via `{ client }` where supported. `createNaviSuiClientBundle` accepts gRPC settings and optional GraphQL and explicit legacy JSON-RPC settings. Configure NAVI service routing globally through `configureNaviSdk({ services })` or pass service overrides to calls that accept them.
+
 
 ### `getConfig(options?): Promise<LendingConfig>`
 
@@ -344,7 +352,7 @@ Get protocol configuration including contract addresses, oracle settings, flash 
 
 - `DEFAULT_CACHE_TIME` — Default cache duration (5 minutes in ms)
 - `DEFAULT_MARKET_IDENTITY` — Default market identity (`"main"`)
-- `MARKETS` — Map of all available market identities
+- `MARKETS` — Built-in fallback market configurations
 
 ---
 
@@ -368,13 +376,9 @@ Parse a pool unique ID string into its market key and pool ID components.
 
 ---
 
-## Mandatory Rules
+## Oracle refresh during PTB composition
 
-> **These rules MUST be followed. Violating them will cause transaction failures or financial loss.**
-
-1. **Update oracle prices before borrow/withdraw/liquidation/flash loan** — You MUST call `updateOraclePriceBeforeUserOperationPTB(tx, address, pools)` before any `borrowCoinPTB`, `withdrawCoinPTB`, `liquidatePTB`, or `flashloanPTB` operation. Stale oracle prices will cause transactions to revert or produce incorrect health factor calculations. 
-
----
+For operations that check collateral value, refresh feeds for the affected borrower or AccountCap owner and relevant pools. Pass `{ throws: true }` to `updateOraclePriceBeforeUserOperationPTB` when the build must fail on refresh errors. For composite assets, `filterPriceFeeds` can return both the asset and ratio feeds under the same asset oracle ID. Preserve both for updates. `isRatioPriceFeed(feed)` identifies the ratio entry.
 
 ## Best Practices
 
@@ -387,7 +391,7 @@ Parse a pool unique ID string into its market key and pool ID components.
 7. **Gas coin handling** — when depositing SUI, the SDK handles gas coin separation automatically
 8. **Multi-operation transactions** — combine multiple PTB operations into a single transaction for atomicity and gas savings
 9. **Validate amounts** are in the correct unit (atomic units vs human-readable)
-10. **Handle gas estimation** — use `dryRunTransactionBlock` before executing (see `references/examples/dryRunTransaction.md`)
+10. **Simulate the complete PTB** with `client.core.simulateTransaction` before executing (see `references/examples/dryRunTransaction.md`)
 11. **Check pool capacity** — verify pool supply/borrow ceilings before operations
 ## Common Error Scenarios
 

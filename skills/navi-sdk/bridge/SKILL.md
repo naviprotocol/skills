@@ -17,7 +17,7 @@ For code examples, see `references/examples/` in this skill directory.
 ## Installation
 
 ```bash
-npm install @naviprotocol/astros-bridge-sdk @mysten/sui@^1
+npm install @naviprotocol/astros-bridge-sdk @mysten/sui@^2
 ```
 
 ## Core Concepts
@@ -62,13 +62,13 @@ Search tokens by name or symbol on a chain.
 
 ### `getQuote(from, to, amount, options?): Promise<{ routes: BridgeSwapQuote[] }>`
 
-Get cross-chain swap quotes. Pass full `Token` objects (from `getSupportTokens` or `searchSupportTokens`).
+Get cross-chain swap quotes. Pass full `Token` objects and a human-readable source-token amount (e.g. `"1.5"` for 1.5 SUI). Select tokens by chain and address. The SDK sends `BRIDGE_QUOTE_CAPABILITIES` including `fastMctp: "1"` for Circle CCTP v2 routes.
 
 > Example: `references/examples/getQuote.md`
 
 ### `swap(quote, fromAddress, toAddress, walletConnection, referrerAddresses?): Promise<BridgeSwapTransaction>`
 
-Execute a cross-chain bridge swap. Requires chain-specific wallet connections.
+Submit through the source chain wallet. On Sui, supply a v2 Core/gRPC provider and a wallet callback that returns signed bytes and signature. For a referred Sui-source MCTP or Fast MCTP pre-swap, `preswapRouting: 'mayan'` uses Mayan routing and simulates before signing. On `BRIDGE_QUOTE_EXPIRED`, fetch and review a fresh quote.
 
 > Example: `references/examples/swap.md`
 

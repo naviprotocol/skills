@@ -4,7 +4,7 @@
 
 ```typescript
 type EnvOption = { env: 'dev' | 'prod' | 'test' }
-type SuiClientOption = { client: SuiClient }
+type SuiClientOption = { client: NaviSuiClient }
 type CacheOption = { disableCache?: boolean; cacheTime?: number }
 type AccountCapOption = { accountCap: string | TransactionResult }
 type MarketOption = { market?: MarketIdentity }
@@ -28,6 +28,9 @@ type MarketConfig = {
 ## Pool
 
 ```typescript
+type PoolOracle = import('@naviprotocol/lending').Pool['oracle']
+
+// Selected fields for integration. Import Pool for the full contract.
 type Pool = {
   uniqueId: string
   id: number
@@ -79,7 +82,8 @@ type Pool = {
 
   // Token info
   token: PositionToken
-  oracle: { decimal: number; value: string; price: string; oracleId: number; valid: boolean }
+  oracle: PoolOracle  // includes optional freshness evidence
+  oracleId: number
 
   // Rate factors
   borrowRateFactors: {
@@ -95,7 +99,7 @@ type Pool = {
   borrowIncentiveApyInfo: IncentiveApyInfo
 
   // Contract references
-  contract: { reserveId: string; pool: string; rewardFundId?: string }
+  contract: { reserveId: string; pool: string }
 
   // E-Mode
   emodes: EMode[]
@@ -114,6 +118,7 @@ type IncentiveApyInfo = {
   voloApy: string
   stakingYieldApy: string
   treasuryApy: string
+  underlyingApy: string
 }
 
 type PositionToken = {
@@ -283,7 +288,7 @@ type FloashloanAsset = {
 type OraclePriceFeed = {
   oracleId: number
   feedId: string
-  assetId: number
+  ratioOracleId?: number
   pythPriceFeedId: string
   pythPriceInfoObject: string
   coinType: string
@@ -319,6 +324,8 @@ type LendingConfig = {
   oracle: {
     packageId: string
     priceOracle: string
+    updateFunction?: string
+    hermesEndpoint?: string
     oracleAdminCap: string
     oracleConfig: string
     pythStateId: string

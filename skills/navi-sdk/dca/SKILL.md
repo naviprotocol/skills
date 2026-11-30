@@ -15,7 +15,7 @@ For code examples, see `references/examples/` in this skill directory.
 ## Installation
 
 ```bash
-npm install @naviprotocol/astros-dca-sdk @mysten/sui@^1
+npm install @naviprotocol/astros-dca-sdk @mysten/sui@^2
 ```
 
 ## Core Concepts
@@ -38,7 +38,7 @@ Get the DCA contract package ID.
 
 ### `createDcaOrder(client, userAddress, params, dcaOptions?)`
 
-Creates a new DCA order. Returns an unsigned `Transaction` to sign and execute.
+With a SuiGrpcClient, pass `{ core: client.core }` to the coin helpers and `createDcaOrder` to satisfy their Core client type. Creates a new DCA order. Returns an unsigned `Transaction` to sign and execute.
 
 > Example: `references/examples/createDcaOrder.md`
 
@@ -77,6 +77,10 @@ List all DCA orders, optionally filtered by status or creator.
 
 > Example: `references/examples/listDcaOrders.md`
 
+### `dryRunDcaTransaction(tx, { client })`
+
+Set the transaction sender and pass the v2 Core client used to build the order. Inspect `effects?.status?.status` before signing. Coin selection can combine coin objects and funds held directly at the address when the client exposes Core balance reads.
+
 ## DCA Price Range
 
 Price range provides slippage protection per execution cycle:
@@ -84,7 +88,7 @@ Price range provides slippage protection per execution cycle:
 - `minBuyPrice`: The cheapest rate — user gets MORE of the target token
 - `maxBuyPrice`: The most expensive rate — user gets LESS of the target token
 - Orders only execute when: `minBuyPrice <= actualPrice <= maxBuyPrice`
-- Both values are in atomic units relative to the token decimals
+- Both prices are input-token atoms per one whole output token. Use null for an unbounded side.
 
 ### `getCoinForDca(client, tx, address, coinType, amount): Promise<TransactionResult>`
 

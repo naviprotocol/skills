@@ -1,23 +1,14 @@
-# Flash Loan Complete Example
+# Flash loan lifecycle
 
 ```typescript
-import { flashloanPTB, repayFlashLoanPTB, getPool, updateOraclePriceBeforeUserOperationPTB } from '@naviprotocol/lending'
-import { Transaction } from '@mysten/sui/transactions'
+import { flashloanPTB, repayFlashLoanPTB } from '@naviprotocol/lending'
 
-const tx = new Transaction()
-const pool = await getPool('SUI')
-
-// Update oracle prices before flash loan (required)
-await updateOraclePriceBeforeUserOperationPTB(tx, userAddress, [pool])
-
-// 1. Borrow 1000 SUI via flash loan
-const [balance, receipt] = await flashloanPTB(tx, 'SUI', 1000000000000)
-
-// 2. Use the borrowed funds (e.g., arbitrage, liquidation, etc.)
-// ... your logic here using `balance` ...
-
-// 3. Repay flash loan (must include fee)
-await repayFlashLoanPTB(tx, 'SUI', receipt, repayBalance)
-
-const result = await client.signAndExecuteTransaction({ transaction: tx, signer: keypair })
+// In the same PTB, the application must return a Balance<T> covering principal and fees.
+const [balance, receipt] = await flashloanPTB(tx, coinType, amount)
+const repayBalance = await useFundsAndReturnRepayment(tx, coinType, balance)
+const [change] = await repayFlashLoanPTB(tx, coinType, receipt, repayBalance)
+const changeCoin = tx.moveCall({
+  target: '0x2::coin::from_balance', typeArguments: [coinType], arguments: [change]
+})
+tx.transferObjects([changeCoin], userAddress)
 ```

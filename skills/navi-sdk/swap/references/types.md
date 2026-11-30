@@ -16,7 +16,12 @@ enum Dex {
   MAGMA = 'magma',
   MOMENTUM = 'momentum',
   FLOWX = 'flowx',
-  MAGMA_ALMM = 'magmaAlmm'
+  MAGMA_ALMM = 'magmaAlmm',
+  CETUS_DLMM = 'cetusDlmm',
+  ALPHAFI = 'alphafi',
+  HAWAL = 'haWal',
+  AFSUI = 'afSui',
+  FLOWX_AMM = 'flowxAmm'
 }
 ```
 
@@ -24,15 +29,15 @@ enum Dex {
 
 ```typescript
 interface Quote {
-  routes: Route[]
+  routes: SwapRoute[]
   amount_in: string
   amount_out: string
   from: string                  // source coin address
   target: string                // target coin address
-  dexList: string[]
-  from_token: TokenInfo
-  to_token: TokenInfo
-  is_accurate: boolean          // passed dry run validation
+  dexList: Dex[]
+  from_token?: TokenInfo
+  to_token?: TokenInfo
+  is_accurate?: boolean          // passed dry run validation
   trace_id?: string             // trace ID if dry run fails
   high_price_impact: boolean    // risk indicator
 }
@@ -55,6 +60,7 @@ interface SwapOptions {
   slippage?: number             // 0-1 ratio (e.g., 0.01 = 1%)
   feeOption?: FeeOption         // regular fee config
   serviceFee?: FeeOption        // service fee config
+  services?: { naviOpenApi?: { baseUrl?: string; headers?: Record<string, string> } }
   ifPrint?: boolean             // debug output
 }
 ```
@@ -63,7 +69,7 @@ interface SwapOptions {
 
 ```typescript
 interface FeeOption {
-  fee: number                   // fee in basis points (1/10000)
+  fee: number                   // fraction of input deducted by the builder (0.003 = 30 bps)
   receiverAddress: string       // address to receive fee
 }
 ```
